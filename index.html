@@ -34,7 +34,7 @@ canvas#c{position:fixed;inset:0;display:block}
 #gold{color:#ffd85a}#items{display:flex;gap:3px}#items b{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:14px}
 #skills{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:300px;height:250px;pointer-events:none}
 .sb{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#4a5f94,#16213d);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:auto;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.sb .k{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:10px;opacity:.8}
+.svgi{display:inline-block;vertical-align:middle}.sb .gl{position:absolute;top:13%;left:50%;transform:translateX(-50%);opacity:.9;pointer-events:none}.sb .n{margin-top:30px!important;font-size:9.5px!important}.it .ic{display:flex;align-items:center;justify-content:center}#items b,#sowned b{display:inline-flex;align-items:center;justify-content:center}.sb .k{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:10px;opacity:.8}
 .sb .n{font-size:11px;font-weight:700;text-align:center;line-height:1.05;padding:0 4px;margin-top:8px}
 .sb .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.72)}
 .sb .ct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-shadow:0 1px 3px #000}
@@ -105,7 +105,7 @@ canvas#c{position:fixed;inset:0;display:block}
     <div class="sb w" id="bw" data-i="1"><span class="k">W</span><span class="n"></span><div class="cd"></div><div class="ct"></div></div>
     <div class="sb e" id="be" data-i="2"><span class="k">E</span><span class="n"></span><div class="cd"></div><div class="ct"></div></div>
     <div class="sb r" id="br" data-i="3"><span class="k">R</span><span class="n"></span><div class="cd"></div><div class="ct"></div></div>
-    <div class="sb ib" id="rec" data-a="rec">🏠</div><div class="sb ib" id="shopb" data-a="shop">🛒</div>
+    <div class="sb ib" id="rec" data-a="rec"></div><div class="sb ib" id="shopb" data-a="shop"></div>
   </div>
   <div id="joy"><div id="knob"></div></div>
 </div>
@@ -1128,7 +1128,7 @@ function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, 
 function drawHeroSprite(g, def, face, time, moving, atk, scale, flash) {
   const c = def.color, c2 = def.color2, id = def.id; const dir = Math.cos(face) >= 0 ? 1 : -1;
   const bob = moving ? Math.abs(Math.sin(time * 12)) * 3 : Math.sin(time * 3) * 1.2; const sw = moving ? Math.sin(time * 12) * 6 : 0;
-  g.save(); g.scale(scale, scale);
+  const hs = id === 'brakk' ? 1.18 : id === 'sirra' ? 0.94 : id === 'lumi' ? 0.9 : 1; g.save(); g.scale(scale * hs, scale * hs);
   // legs
   g.fillStyle = shade(c, 0.45); g.beginPath(); g.ellipse(-7 + sw * 0.5, -5, 6, 7, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(7 - sw * 0.5, -5, 6, 7, 0, 0, 7); g.fill();
   g.translate(0, -bob);
@@ -1155,6 +1155,13 @@ function drawHeroSprite(g, def, face, time, moving, atk, scale, flash) {
   if (id === 'sirra') { g.fillStyle = '#46e08a'; g.beginPath(); g.moveTo(-6, -66); g.lineTo(-14 * dir, -86); g.lineTo(0, -68); g.lineTo(4 * dir, -90); g.lineTo(8, -66); g.fill(); g.fillStyle = '#c9ffe0'; g.beginPath(); g.arc(0, -66, 6, Math.PI, 0); g.fill(); }
   if (id === 'oru') { g.fillStyle = '#2a1840'; g.beginPath(); g.arc(0, -60, 13.5, Math.PI * 0.95, Math.PI * 2.05); g.lineTo(10, -52); g.lineTo(-10, -52); g.fill(); g.fillStyle = '#ecd7ff'; g.beginPath(); g.moveTo(-2 * dir, -58); g.lineTo(12 * dir, -60); g.lineTo(2 * dir, -55); g.fill(); g.fillStyle = '#d6a8ff'; g.beginPath(); g.arc(4 * dir, -58, 2, 0, 7); g.fill(); }
   if (id === 'lumi') { g.fillStyle = '#ff7ab8'; g.beginPath(); g.arc(0, -64, 12.5, Math.PI, 0); g.fill(); g.strokeStyle = '#fff6a8'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -76, 10, 3.5, 0, 0, 7); g.stroke(); }
+  // signature features
+  if (id === 'solara') { g.fillStyle = '#ffd24a'; g.strokeStyle = '#7a4a00'; g.lineWidth = 1.5; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 12, -46); g.lineTo(sd * 24, -52); g.lineTo(sd * 22, -40); g.closePath(); g.fill(); g.stroke(); } g.fillStyle = '#fff3b0'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rad = i % 2 ? 4 : 8; g.lineTo(Math.cos(a) * rad, -32 + Math.sin(a) * rad); } g.closePath(); g.fill(); }
+  if (id === 'ilvane') { g.fillStyle = '#35c6ff'; g.globalAlpha = 0.85; for (let i = 0; i < 3; i++) { const a = time * 2.5 + i * 2.1; g.beginPath(); g.arc(Math.cos(a) * 24, -34 + Math.sin(a) * 6 - 4, 4, 0, 7); g.fill(); } g.globalAlpha = 1; g.strokeStyle = '#d4f4ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-15, -20); g.quadraticCurveTo(0, -12, 15, -20); g.stroke(); }
+  if (id === 'brakk') { g.fillStyle = '#8a8f9c'; g.strokeStyle = '#2d3038'; g.lineWidth = 2; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 20, -42, 11, 9, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#e1e6ee'; g.beginPath(); g.moveTo(sd * 17, -48); g.lineTo(sd * 20, -58); g.lineTo(sd * 23, -48); g.fill(); g.fillStyle = '#8a8f9c'; } g.fillStyle = '#3a3d46'; g.fillRect(-15, -22, 30, 6); g.fillStyle = '#d8dce6'; g.fillRect(-4, -23, 8, 8); g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(-8, -52); g.lineTo(0, -44); g.lineTo(8, -52); g.lineTo(6, -48); g.lineTo(-6, -48); g.fill(); }
+  if (id === 'sirra') { g.fillStyle = '#3a7a4a'; g.strokeStyle = '#15351f'; g.lineWidth = 1.5; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 10, -60); g.lineTo(sd * 30, -68); g.lineTo(sd * 11, -54); g.closePath(); g.fill(); g.stroke(); } g.fillStyle = '#7a5a2d'; g.save(); g.rotate(-0.5 * dir); g.fillRect(-4 - 12 * dir, -52, 8, 26); g.restore(); g.fillStyle = '#c9ffe0'; for (let i = 0; i < 3; i++) g.fillRect(-12 * dir - 3 + i * 2, -56 - i * 2, 1.6, 6); }
+  if (id === 'oru') { g.fillStyle = '#b05cff'; g.globalAlpha = 0.8; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 22, -48 + Math.sin(time * 4 + sd) * 3); g.lineTo(sd * 30, -60); g.lineTo(sd * 26, -40); g.closePath(); g.fill(); } g.globalAlpha = 1; g.shadowColor = '#d6a8ff'; g.shadowBlur = 0; g.fillStyle = '#d6a8ff'; g.beginPath(); g.arc(3 * dir, -58, 2.6, 0, 7); g.arc(8 * dir, -58, 2.6, 0, 7); g.fill(); g.strokeStyle = '#b05cff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -30); g.lineTo(12, -30); g.moveTo(-8, -24); g.lineTo(8, -24); g.stroke(); }
+  if (id === 'lumi') { g.fillStyle = 'rgba(255,255,255,0.9)'; g.strokeStyle = '#ff9acb'; g.lineWidth = 2; for (const sd of [-1, 1]) { const fl = Math.sin(time * 8 + sd) * 0.15; g.beginPath(); g.ellipse(sd * 26, -44, 9, 24, sd * (0.6 + fl), 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(sd * 22, -26, 6, 14, sd * (1.0 + fl), 0, 7); g.fill(); g.stroke(); } g.fillStyle = '#fff6a8'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rad = i % 2 ? 3 : 7; g.lineTo(Math.cos(a) * rad, -32 + Math.sin(a) * rad); } g.closePath(); g.fill(); }
   // weapon (rotates toward facing, thrust when attacking)
   const th = atk > 0 ? Math.sin(atk / 0.2 * Math.PI) * 14 : 0; const ang = Math.atan2(Math.sin(face) * K, Math.cos(face));
   g.save(); g.translate(10 * dir, -30); g.rotate(ang); g.translate(th, 0);
@@ -1326,6 +1333,30 @@ function drawMinimap() {
 </script>
 <script>
 'use strict';
+// Hand-drawn SVG icons in the game's style (no emoji, no font dependence)
+const ICO = {
+  blade: '<path d="M8 40 L12 36 L38 8 L42 6 L40 10 L14 38 Z" fill="#fff6c2" stroke="#7a5a1a" stroke-width="2" stroke-linejoin="round"/><path d="M6 30 L18 42 M12 36 L6 42" stroke="#ffae2b" stroke-width="5" stroke-linecap="round"/>',
+  staff: '<path d="M10 42 L30 18" stroke="#7b5a3a" stroke-width="5" stroke-linecap="round"/><path d="M34 6 C42 14 42 22 34 26 C26 22 26 14 34 6Z" fill="#ff7a1a" stroke="#7a2a00" stroke-width="2"/><path d="M34 14 C38 18 37 22 34 23 C31 21 31 18 34 14Z" fill="#ffd24a"/>',
+  plate: '<path d="M24 5 L40 11 V24 C40 34 33 40 24 44 C15 40 8 34 8 24 V11Z" fill="#8fa3c8" stroke="#2c3a5c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 9 V40 M12 20 H36" stroke="#e9f1ff" stroke-width="3"/>',
+  veil: '<circle cx="24" cy="24" r="17" fill="#6a4ad0" stroke="#2d1b66" stroke-width="2.5"/><path d="M24 10 C34 12 36 24 26 26 C20 27 20 20 25 20 M24 38 C14 36 12 24 22 22" fill="none" stroke="#d9ccff" stroke-width="3" stroke-linecap="round"/>',
+  boots: '<path d="M14 8 H28 V26 L40 32 C43 34 42 40 38 40 H12 C9 40 8 38 8 36 V30 Z" fill="#c98a3a" stroke="#5a3510" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 14 H28" stroke="#ffe0a0" stroke-width="3"/><path d="M4 18 H10 M2 24 H8" stroke="#8fe3ff" stroke-width="3" stroke-linecap="round"/>',
+  heart: '<path d="M24 42 C8 30 6 20 10 14 C15 8 22 10 24 16 C26 10 33 8 38 14 C42 20 40 30 24 42Z" fill="#e8344f" stroke="#6a0f20" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 17 C16 14 19 14 20 17" fill="none" stroke="#ffb3c0" stroke-width="3" stroke-linecap="round"/>',
+  fang: '<path d="M10 8 C26 6 38 10 40 14 C36 24 30 36 26 44 C22 34 14 22 10 8Z" fill="#efe6d6" stroke="#4a3a2a" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 12 C22 20 24 28 26 36" stroke="#b9a98e" stroke-width="2.5" fill="none"/>',
+  shard: '<path d="M24 4 L38 14 L34 36 L24 44 L14 36 L10 14Z" fill="#59d8e8" stroke="#10505c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 12 V26 L32 31" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  crown: '<path d="M6 36 L8 14 L18 24 L24 8 L30 24 L40 14 L42 36Z" fill="#ffd24a" stroke="#7a5200" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="30" r="3.5" fill="#e8344f"/><circle cx="12" cy="30" r="2.2" fill="#59d8e8"/><circle cx="36" cy="30" r="2.2" fill="#59d8e8"/>',
+  home: '<path d="M6 24 L24 8 L42 24 H36 V40 H28 V28 H20 V40 H12 V24Z" fill="#8fe3ff" stroke="#10405c" stroke-width="2.5" stroke-linejoin="round"/>',
+  cart: '<path d="M4 8 H11 L16 30 H37 L41 15 H13" fill="#ffd24a" stroke="#7a5200" stroke-width="2.5" stroke-linejoin="round"/><circle cx="19" cy="38" r="3.5" fill="#fff" stroke="#7a5200" stroke-width="2"/><circle cx="34" cy="38" r="3.5" fill="#fff" stroke="#7a5200" stroke-width="2"/>',
+  coin: '<circle cx="24" cy="24" r="18" fill="#ffd24a" stroke="#8a5a00" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="none" stroke="#c98a00" stroke-width="3"/><path d="M24 15 L27 22 L24 33 L21 22Z" fill="#fff3b0"/>',
+  // ability glyphs by slot
+  a0: '<path d="M6 36 L34 12 L30 22 L42 20 L16 42 L20 30Z" fill="currentColor" stroke="#0008" stroke-width="2" stroke-linejoin="round"/>',
+  a1: '<path d="M24 5 L40 11 V24 C40 34 33 40 24 44 C15 40 8 34 8 24 V11Z" fill="currentColor" stroke="#0008" stroke-width="2.5" stroke-linejoin="round"/>',
+  a2: '<circle cx="24" cy="24" r="8" fill="currentColor"/><path d="M24 3 V12 M24 36 V45 M3 24 H12 M36 24 H45 M9 9 L15 15 M33 33 L39 39 M39 9 L33 15 M15 33 L9 39" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+  a3: '<path d="M24 3 L30 18 L45 19 L33 29 L37 44 L24 35 L11 44 L15 29 L3 19 L18 18Z" fill="currentColor" stroke="#0008" stroke-width="2.5" stroke-linejoin="round"/>'
+};
+function icoSvg(k, sz, color) { return `<svg class="svgi" viewBox="0 0 48 48" width="${sz || 24}" height="${sz || 24}" style="${color ? 'color:' + color : ''}">${ICO[k] || ''}</svg>`; }
+
+</script><script>
+'use strict';
 // ================= UI / INPUT / LOOP =================
 const $ = id => document.getElementById(id);
 let mode = 'menu';
@@ -1400,7 +1431,7 @@ let toastTO = 0;
 function toast(msg, ms) { const e = $('toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => e.classList.remove('on'), ms || 1800); }
 function feed(killer, victim) {
   const f = $('feed'); const d = document.createElement('div'); const nm = h => `<b style="color:${TEAMCOL[h.team]}">${L(h.def.name)}</b>`;
-  d.innerHTML = killer ? `${nm(killer)} ⚔ ${nm(victim)}` : `${nm(victim)} ☠`; f.appendChild(d); while (f.children.length > 4) f.removeChild(f.firstChild); setTimeout(() => d.remove(), 6000);
+  d.innerHTML = killer ? `${nm(killer)} » ${nm(victim)}` : `${nm(victim)} ✕`; f.appendChild(d); while (f.children.length > 4) f.removeChild(f.firstChild); setTimeout(() => d.remove(), 6000);
 }
 function onEnd(w) {
   setTimeout(() => {
@@ -1413,7 +1444,7 @@ function onEnd(w) {
 }
 
 // ---------- skills UI ----------
-function setSkillNames() { const p = G.player; ['bq', 'bw', 'be', 'br'].forEach((id, i) => { $(id).querySelector('.n').textContent = L(p.def.abil[i].name); }); }
+function setSkillNames() { $('rec').innerHTML = icoSvg('home', 24); $('shopb').innerHTML = icoSvg('cart', 24); const p = G.player; ['bq', 'bw', 'be', 'br'].forEach((id, i) => { $(id).querySelector('.n').textContent = L(p.def.abil[i].name); let gl = $(id).querySelector('.gl'); if (!gl) { gl = document.createElement('div'); gl.className = 'gl'; $(id).insertBefore(gl, $(id).firstChild); } gl.innerHTML = icoSvg('a' + i, 18, ['#ffd24a', '#8fe3ff', '#a6ff9a', '#ff7ab8'][i]); }); }
 function drawPortrait() { const c = $('port'), g = c.getContext('2d'); g.clearRect(0, 0, 92, 92); const bg = g.createRadialGradient(46, 60, 5, 46, 60, 50); bg.addColorStop(0, G.player.def.color + '88'); bg.addColorStop(1, '#0000'); g.fillStyle = bg; g.fillRect(0, 0, 92, 92); g.save(); g.translate(46, 86); drawHeroSprite(g, G.player.def, 0.3, 0, false, 0, 0.95, 0); g.restore(); }
 let lastKd = '';
 function hudUpdate() {
@@ -1421,8 +1452,8 @@ function hudUpdate() {
   $('kb').textContent = G.kills[0]; $('kr').textContent = G.kills[1]; const m = Math.floor(G.time / 60), s = Math.floor(G.time % 60); $('tm').textContent = m + ':' + (s < 10 ? '0' : '') + s;
   const hp = Math.max(0, p.hp), mp = p.mana; $('hpb').firstElementChild.style.width = (hp / p.maxhp * 100) + '%'; $('hpb').lastElementChild.textContent = Math.ceil(hp) + ' / ' + Math.round(p.maxhp);
   $('mpb').firstElementChild.style.width = (mp / p.maxmana * 100) + '%'; $('mpb').lastElementChild.textContent = Math.round(mp) + ' / ' + Math.round(p.maxmana);
-  $('lv').textContent = t('lvl') + ' ' + p.lvl; $('gold').textContent = '🪙 ' + Math.floor(p.gold); $('kda').textContent = p.kills + '/' + p.deaths + '/' + p.assists;
-  const it = p.items.map(id => ITEMS.find(i => i.id === id).ic).join('|'); if (it !== lastKd) { lastKd = it; $('items').innerHTML = p.items.map(id => `<b>${ITEMS.find(i => i.id === id).ic}</b>`).join(''); }
+  $('lv').textContent = t('lvl') + ' ' + p.lvl; $('gold').innerHTML = icoSvg('coin',14) + ' ' + Math.floor(p.gold); $('kda').textContent = p.kills + '/' + p.deaths + '/' + p.assists;
+  const it = p.items.map(id => ITEMS.find(i => i.id === id).ic).join('|'); if (it !== lastKd) { lastKd = it; $('items').innerHTML = p.items.map(id => `<b>${icoSvg(id, 22)}</b>`).join(''); }
   ['bq', 'bw', 'be', 'br'].forEach((id, i) => {
     const b = $(id), a = p.def.abil[i], cd = p.cds[i], tot = a.cd * (1 - p.cdr);
     b.querySelector('.cd').style.height = cd > 0 ? Math.min(100, cd / tot * 100) + '%' : '0';
@@ -1431,7 +1462,7 @@ function hudUpdate() {
   });
   const d = $('dead'); if (!p.alive && !G.over) { d.classList.remove('hidden'); d.textContent = t('respawn') + ' ' + Math.ceil(p.respawn); } else d.classList.add('hidden');
   $('shopb').style.boxShadow = (p.atHome && p.gold >= 350 && p.items.length < 6) ? '0 0 16px 4px #ffd24a' : '';
-  if (!$('shop').classList.contains('hidden')) { $('sgold').textContent = '🪙 ' + Math.floor(p.gold); }
+  if (!$('shop').classList.contains('hidden')) { $('sgold').innerHTML = icoSvg('coin',14) + ' ' + Math.floor(p.gold); }
 }
 
 // ---------- shop ----------
@@ -1441,9 +1472,9 @@ function itemStats(it) {
 }
 function buildShop() {
   const p = G.player; if (!p) return; const list = $('slist'); list.innerHTML = '';
-  ITEMS.forEach(it => { const d = document.createElement('div'); d.className = 'it' + (p.gold < it.cost ? ' no' : ''); d.innerHTML = `<div class="ic">${it.ic}</div><div><b>${L(it.name)}</b><small>${itemStats(it)}</small><span class="c">🪙 ${it.cost}</span></div>`; d.onclick = () => { const r = buyItem(p, it.id); $('smsg').textContent = r === 'ok' ? t('bought') : r === 'needBase' ? t('needBase') : r === 'full' ? t('full') : t('nogold'); if (r === 'ok') sfx('level'); buildShop(); }; list.appendChild(d); });
-  const ow = $('sowned'); ow.innerHTML = ''; for (let i = 0; i < 6; i++) { const b = document.createElement('b'); const id = p.items[i]; b.textContent = id ? ITEMS.find(x => x.id === id).ic : ''; if (id) { b.title = t('sell'); b.onclick = () => { const r = sellItem(p, i); if (r === 'needBase') $('smsg').textContent = t('needBase'); buildShop(); }; } ow.appendChild(b); }
-  $('sgold').textContent = '🪙 ' + Math.floor(p.gold);
+  ITEMS.forEach(it => { const d = document.createElement('div'); d.className = 'it' + (p.gold < it.cost ? ' no' : ''); d.innerHTML = `<div class="ic">${icoSvg(it.id, 34)}</div><div><b>${L(it.name)}</b><small>${itemStats(it)}</small><span class="c">${icoSvg('coin',14)} ${it.cost}</span></div>`; d.onclick = () => { const r = buyItem(p, it.id); $('smsg').textContent = r === 'ok' ? t('bought') : r === 'needBase' ? t('needBase') : r === 'full' ? t('full') : t('nogold'); if (r === 'ok') sfx('level'); buildShop(); }; list.appendChild(d); });
+  const ow = $('sowned'); ow.innerHTML = ''; for (let i = 0; i < 6; i++) { const b = document.createElement('b'); const id = p.items[i]; b.innerHTML = id ? icoSvg(id, 26) : ''; if (id) { b.title = t('sell'); b.onclick = () => { const r = sellItem(p, i); if (r === 'needBase') $('smsg').textContent = t('needBase'); buildShop(); }; } ow.appendChild(b); }
+  $('sgold').innerHTML = icoSvg('coin',14) + ' ' + Math.floor(p.gold);
 }
 function openShop(start) { buildShop(); $('shop').classList.remove('hidden'); $('smsg').textContent = ''; if (start) G.paused = true; }
 function closeShop() { $('shop').classList.add('hidden'); if ($('pause').classList.contains('hidden')) G.paused = false; }
