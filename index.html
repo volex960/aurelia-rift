@@ -959,7 +959,7 @@ function makeTreeSprite(kind, pal, seed) {
   return c;
 }
 
-function buildWorld() {
+function buildWorldFull() {
   const N = Math.round(WORLD * TS), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); const R = seeded(1234);
   // grass base from tile
   const gt = makeNoiseTile(256, ['#2f6e2f', '#3c8738', '#58a444'], 11, ['#2a6228', '#74b956']);
@@ -1044,6 +1044,39 @@ function buildWorld() {
   TREEGRID = new Map(); TREES.forEach(t => { const key = ((t.x / 400) | 0) + ',' + ((t.y / 400) | 0); let a = TREEGRID.get(key); if (!a) TREEGRID.set(key, a = []); a.push(t); });
 }
 let TREEGRID = new Map();
+function terrainOK() {
+  if (!TERRAIN || !TERRAIN.width) return false;
+  try { const g = TERRAIN.getContext('2d'), w = TERRAIN.width; let a = 0; for (const f of [0.5, 0.25, 0.75]) { const d = g.getImageData((w * f) | 0, (w * f) | 0, 1, 1).data; a += d[3]; } return a > 0 && TREES.length > 50 && TREE_SPR.length > 0 && TREE_SPR.every(x => x && x.width > 0); } catch (e) { return false; }
+}
+function buildWorldSimple() {
+  TS = 0.2; const N = Math.round(WORLD * TS), c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  g.save(); g.scale(TS, TS); g.fillStyle = '#3b7d3a'; g.fillRect(0, 0, WORLD, WORLD);
+  const R = seeded(5); for (let i = 0; i < 500; i++) { const x = R() * WORLD, y = R() * WORLD, r = 120 + R() * 260; g.fillStyle = R() < 0.5 ? 'rgba(20,70,40,0.18)' : 'rgba(190,210,90,0.12)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  RIVER = []; for (let i = 0; i <= 70; i++) { const t = i / 70 * WORLD; RIVER.push([t + Math.sin(i * 0.55) * 90, t - Math.sin(i * 0.55) * 90]); }
+  const stroke = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  stroke(RIVER, 420, '#cdb987'); stroke(RIVER, 300, '#2a8ab8'); stroke(RIVER, 140, '#5cc3e0');
+  LANES.forEach(L => { const pts = L.pts.map(p => [p.x, p.y]); stroke(pts, 300, '#4f3a22'); stroke(pts, 270, '#a68a5c'); });
+  BASE.forEach((b, i) => { g.fillStyle = i ? 'rgba(224,72,63,0.35)' : 'rgba(61,143,224,0.35)'; g.beginPath(); g.arc(b.x, b.y, 380, 0, 7); g.fill(); g.fillStyle = '#a7a39a'; g.beginPath(); g.arc(b.x, b.y, 260, 0, 7); g.fill(); });
+  g.restore(); TERRAIN = c;
+  TREE_SPR.length = 0;
+  for (let i = 0; i < 3; i++) { const t = document.createElement('canvas'); t.width = 150; t.height = 190; const x = t.getContext('2d'); x.fillStyle = '#5a3b1c'; x.fillRect(70, 110, 12, 62); x.fillStyle = ['#1f6a2f', '#2f8a3a', '#2a7a4a'][i]; x.beginPath(); x.arc(75, 80, 50, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.arc(60, 65, 28, 0, 7); x.fill(); TREE_SPR.push(t); }
+  TREES = []; const R2 = seeded(777);
+  for (let i = 0; i < 1500; i++) { const x = R2() * WORLD, y = R2() * WORLD; if (x < 230 || y < 230 || x > WORLD - 230 || y > WORLD - 230) continue; let ok = true; for (let l = 0; l < 3; l++) if (laneProj(l, x, y).d < 220) ok = false; if (Math.hypot(x - BASE[0].x, y - BASE[0].y) < 540 || Math.hypot(x - BASE[1].x, y - BASE[1].y) < 540) ok = false; if (Math.abs(x - y) / 1.414 < 250) ok = false; for (const cp of CAMPS) if (Math.hypot(x - cp.x, y - cp.y) < 200) ok = false; if (Math.hypot(x - COLOSSUS_POS.x, y - COLOSSUS_POS.y) < 290) ok = false; if (ok) TREES.push({ x, y, s: 0.9 + R2() * 0.5, k: (R2() * 3) | 0, f: R2() < 0.5 ? 1 : -1 }); }
+  TREES.sort((a, b) => a.y - b.y);
+  TREEGRID = new Map(); TREES.forEach(t => { const key = ((t.x / 400) | 0) + ',' + ((t.y / 400) | 0); let a = TREEGRID.get(key); if (!a) TREEGRID.set(key, a = []); a.push(t); });
+}
+function buildWorld() {
+  const ua = navigator.userAgent || '';
+  const low = /Android|Mobile|iPhone|iPad/i.test(ua) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  const tries = low ? [0.3, 0.2] : [0.5, 0.3];
+  window.__wb = '';
+  for (const ts of tries) {
+    try { TS = ts; buildWorldFull(); if (terrainOK()) { window.__wb = 'ok ts' + ts; return; } window.__wb += 'blank ts' + ts + ';'; }
+    catch (e) { window.__wb += 'err(' + ((e && e.message) || e) + ') ts' + ts + ';'; try { console.error(e); } catch (x) { } }
+  }
+  try { buildWorldSimple(); window.__wb += ' simple'; } catch (e) { window.__wb += ' simplefail(' + ((e && e.message) || e) + ')'; }
+}
+
 function treesIn(x0, y0, x1, y1, out) {
   const ax = Math.max(0, (x0 / 400) | 0), bx = Math.min(10, (x1 / 400) | 0), ay = Math.max(0, (y0 / 400) | 0), by = Math.min(10, (y1 / 400) | 0);
   for (let gx = ax; gx <= bx; gx++) for (let gy = ay; gy <= by; gy++) { const a = TREEGRID.get(gx + ',' + gy); if (a) for (const t of a) out.push(t); }
@@ -2446,7 +2479,7 @@ function frame(now) {
 // ---------- boot ----------
 function boot() {
   resize(); applyLang();
-  setTimeout(() => { try { buildWorld(); } catch (e) { console.error(e); } $('load').classList.add('hidden'); requestAnimationFrame(frame); }, 30);
+  setTimeout(() => { try { buildWorld(); } catch (e) { console.error(e); window.__wb = 'fatal ' + e.message; } try { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:1px;font:9px/1 system-ui;color:#fff;opacity:.45;z-index:50;pointer-events:none;white-space:nowrap'; d.textContent = 'v3 · ' + (window.__wb || '?'); document.body.appendChild(d); } catch (e) { } $('load').classList.add('hidden'); requestAnimationFrame(frame); }, 30);
 }
 window.addEventListener('error', e => { try { console.error(e.message); } catch (x) {} });
 boot();
