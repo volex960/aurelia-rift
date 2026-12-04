@@ -105,7 +105,7 @@ canvas#c{position:fixed;inset:0;display:block}
 
 #fsbtn{position:fixed;z-index:9999;top:calc(6px + env(safe-area-inset-top));right:calc(104px + env(safe-area-inset-right));height:38px;min-width:38px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,14,28,.8);color:#fff;font:700 13px/1 'Segoe UI',Tahoma,'Noto Sans Arabic',system-ui,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
 #fsbtn:active{background:rgba(61,242,192,.35)}
-#fsbtn .ic{font-size:17px}
+#fsbtn .ic{display:flex}
 body.fakefs #fsbtn{right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -2449,9 +2449,10 @@ window.__moba = { G, startGame, cfg, step, castAbility };
 
 
 </script>
-<button id="fsbtn" type="button" aria-label="Full screen"><span class="ic">⛶</span><span id="fslbl"></span></button>
+<button id="fsbtn" type="button" aria-label="Full screen"><span class="ic"></span><span id="fslbl"></span></button>
 <script>
 (function(){
+  var E='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
   var btn=document.getElementById('fsbtn'),lbl=document.getElementById('fslbl'),de=document.documentElement,fake=false;
   function isAr(){return (document.documentElement.lang||'ar')==='ar';}
   function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
@@ -2461,7 +2462,7 @@ window.__moba = { G, startGame, cfg, step, castAbility };
     var on=isFS(),ar=isAr();
     lbl.textContent=on?(ar?'خروج':'Exit'):(ar?'ملء الشاشة':'Full screen');
     btn.setAttribute('aria-label',on?(ar?'الخروج من ملء الشاشة':'Exit full screen'):(ar?'ملء الشاشة':'Full screen'));
-    btn.querySelector('.ic').textContent=on?'\u2715':'\u26F6';
+    btn.querySelector('.ic').innerHTML=on?X:E;
     document.body.classList.toggle('fakefs',fake);
   }
   function enter(){
