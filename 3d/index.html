@@ -1149,7 +1149,7 @@ function recalc(h) {
   for (const id of h.items) { const it = ITEMS.find(i => i.id === id); hp += it.hp || 0; ad += it.ad || 0; ap += it.ap || 0; armor += it.armor || 0; mr += it.mr || 0; ms += it.ms || 0; as += it.as || 0; mana += it.mana || 0; cdr += it.cdr || 0; steal += it.steal || 0; }
   if (G.teamBuff[h.team] > G.time) { ad *= 1.2; ap *= 1.2; }
   const ratio = h.maxhp ? h.hp / h.maxhp : 1, mr2 = h.maxmana ? h.mana / h.maxmana : 1;
-  h.maxhp = hp; h.hp = h.alive ? Math.max(1, hp * ratio) : 0; h.baseAd = ad; h.ap = ap; h.armor = armor; h.mr = mr; h.baseMs = ms; h.baseAs = as; h.maxmana = mana; h.mana = mana * mr2; h.cdr = Math.min(0.4, cdr); h.steal = steal;
+  h.maxhp = hp; h.hp = h.alive ? Math.max(1, hp * ratio) : 0; h.baseAd = ad; h.ap = ap; h.armor = armor; h.mr = mr; h.baseMs = ms * 1.5; h.baseAs = as; h.maxmana = mana; h.mana = mana * mr2; h.cdr = Math.min(0.4, cdr); h.steal = steal;
   h.range = b.range;
 }
 function mkHero(def, team, lane, isPlayer, slot) {
@@ -2631,12 +2631,28 @@ function mkMonster3(u) {
   g.add(bxm(r * 0.3, r * 0.6, r * 0.3, '#e8e0cc', r * 0.2, r * 1.9, -r * 0.4), bxm(r * 0.3, r * 0.6, r * 0.3, '#e8e0cc', r * 0.2, r * 1.9, r * 0.4));
   const arm = new THREE.Group(); arm.position.set(r * 0.4, r * 1.1, r * 0.85); arm.add(bxm(r * 0.4, r * 0.4, r * 0.9, col, 0, 0, 0)); g.add(arm); ud.arm = arm; return g;
 }
+function mkSpr3(u) {
+  const g = new THREE.Group(), ud = g.userData, tc = TEAM3[u.team];
+  const c = document.createElement('canvas'); c.width = 200; c.height = 230; const tex = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.center.set(0.5, 0.17); sp.scale.set(200, 230, 1); sp.position.y = 2; g.add(sp);
+  const ring = ringMesh(u.type === 'hero' ? (u.isPlayer ? 38 : 32) : 24, u.type === 'hero' && u.isPlayer ? 0xffe98a : tc, 0.8); g.add(ring);
+  ud.spr = { c, tex, x: c.getContext('2d'), sp }; return g;
+}
+function updSpr3(u, a, ud) {
+  const S_ = ud.spr, g = S_.x; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 200, 230); g.save(); g.translate(100, 195); g.scale(a.fx, 1);
+  const sv = FL; FL = u.flash > 0 ? Math.min(0.85, u.flash / 0.12 * 0.75) : 0;
+  try { g.globalAlpha = u.alive ? 1 : Math.max(0, 1 - (G.time - u.deadAt) / 0.5); const ar = u.type === 'hero' ? HERO_ART[u.def.id] : artFor(u); drawFig(g, ar, figState(u, a)); } catch (e) {}
+  FL = sv; g.restore(); S_.tex.needsUpdate = true;
+}
 function mkTower3(u) {
   const g = new THREE.Group(), ud = g.userData, tc = TEAM3[u.team];
   g.add(cyl(58, 66, 26, '#8d8a82', 0, 13, 0, 10)); g.add(cyl(36, 46, 130, '#a6a39a', 0, 90, 0, 10)); g.add(cyl(44, 44, 10, tc, 0, 110, 0, 12, 0.6)); g.add(cyl(46, 40, 16, '#7a776f', 0, 162, 0, 10));
   g.add(cyl(52, 52, 8, '#6a675f', 0, 172, 0, 10));
   const cr = new THREE.Mesh(new THREE.OctahedronGeometry(22), emat(tc, 1)); cr.position.y = 208; g.add(cr); ud.crystal = cr;
-  const ring = ringMesh(70, tc, 0.55); g.add(ring); ud.parts = g.children.slice(); return g;
+  const ring = ringMesh(70, tc, 0.55); g.add(ring);
+  const RR = u.range || 760; const rg = new THREE.Mesh(new THREE.RingGeometry(RR - 7, RR, 96), new THREE.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); rg.rotation.x = -Math.PI / 2; rg.position.y = 3; g.add(rg);
+  const rd = new THREE.Mesh(new THREE.CircleGeometry(RR, 64), new THREE.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })); rd.rotation.x = -Math.PI / 2; rd.position.y = 2; g.add(rd); ud.rng = [rg, rd];
+  ud.parts = g.children.slice(); return g;
 }
 function mkNexus3(u) {
   const g = new THREE.Group(), ud = g.userData, tc = TEAM3[u.team];
@@ -2646,8 +2662,8 @@ function mkNexus3(u) {
   const ring = ringMesh(110, tc, 0.6); g.add(ring); return g;
 }
 function mk3(u) {
-  if (u.type === 'hero') return mkHero3(u);
-  if (u.type === 'minion') return mkMinion3(u);
+  if (u.type === 'hero') return mkSpr3(u);
+  if (u.type === 'minion') return u.kind === 's' ? mkMinion3(u) : mkSpr3(u);
   if (u.type === 'monster') return mkMonster3(u);
   if (u.type === 'tower') return mkTower3(u);
   if (u.type === 'nexus') return mkNexus3(u);
@@ -2689,19 +2705,19 @@ function render3d(dtReal) {
     if (u.type === 'tower' || u.type === 'nexus') {
       if (ud.crystal) { ud.crystal.rotation.y = tm * 1.4; ud.crystal.position.y += Math.sin(tm * 2 + u.id) * 0.12; }
       if (ud.crystal2) ud.crystal2.rotation.y = -tm * 2;
-      const al = u.alive; gg.scale.y = al ? 1 : 0.18; if (ud.crystal) ud.crystal.visible = al;
+      const al = u.alive; if (ud.rng) ud.rng[0].visible = ud.rng[1].visible = al; gg.scale.y = al ? 1 : 0.18; if (ud.crystal) ud.crystal.visible = al;
       if (u.flash > 0) { gg.scale.x = gg.scale.z = 1 + u.flash * 0.15; } else gg.scale.x = gg.scale.z = 1;
     } else {
-      const mv = a.mv, ph = a.ph;
+      const mv = a.mv, ph = a.ph; if (ud.spr && (u.type === 'hero' || ((fr + u.id) & 1) === 0)) updSpr3(u, a, ud);
       if (ud.legL) { ud.legL.rotation.z = Math.sin(ph) * mv * 0.9; ud.legR.rotation.z = -Math.sin(ph) * mv * 0.9; }
       let bob = Math.abs(Math.sin(ph)) * mv * 5; gg.position.y += bob;
       if (ud.arm) { let sw = a.atk >= 0 ? -1.3 + a.atk * 2.8 : (a.cast >= 0 ? -2.2 : Math.sin(ph) * mv * 0.5); ud.arm.rotation.z = sw; }
       if (u.type === 'monster' && !ud.arm) gg.scale.y = 1 + Math.sin(tm * 3 + u.id) * 0.03;
       if (ud.orb) ud.orb.scale.setScalar(1 + 0.15 * Math.sin(tm * 6));
-      if (!u.alive) { const dk = Math.min(1, (a.dead < 0 ? 0 : a.dead) * 3); gg.rotation.z = -dk * 1.45; gg.position.y -= dk * 6; } else gg.rotation.z = 0;
+      if (!u.alive && !ud.spr) { const dk = Math.min(1, (a.dead < 0 ? 0 : a.dead) * 3); gg.rotation.z = -dk * 1.45; gg.position.y -= dk * 6; } else gg.rotation.z = 0;
       if (ud.body && ud.body.material) { const f = u.flash > 0 ? Math.min(0.8, u.flash / 0.12 * 0.7) : 0; ud.body.material.emissive.setRGB(f, f * 0.9, f * 0.8); }
       if (u.stunT > 0) gg.rotation.y += Math.sin(tm * 20) * 0.1;
-      const sc0 = u.type === 'hero' ? 1.25 : u.type === 'minion' ? (u.kind === 's' ? 1.15 : 1.3) : gg.scale.x; if (u.type === 'hero' || u.type === 'minion') gg.scale.setScalar(sc0 * (u.alive ? 1 : 1) * (1 + (u.sunT > 0 ? 0.05 : 0)));
+      const sc0 = u.type === 'hero' ? 1.25 : u.type === 'minion' ? (u.kind === 's' ? 1.15 : 1.3) : gg.scale.x; if (!ud.spr && (u.type === 'hero' || u.type === 'minion')) gg.scale.setScalar(sc0 * (u.alive ? 1 : 1) * (1 + (u.sunT > 0 ? 0.05 : 0)));
     }
     if (u.alive) {
       const H = u.type === 'hero' ? 125 : u.type === 'tower' ? 245 : u.type === 'nexus' ? 250 : u.type === 'monster' ? (u.mkind === 'colossus' ? 260 : (u.r || 24) * 2.6) : u.kind === 's' ? 60 : 72;
