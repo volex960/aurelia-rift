@@ -102,6 +102,11 @@ canvas#c{position:fixed;inset:0;display:block}
 @keyframes rot{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 
+
+#fsbtn{position:fixed;z-index:9999;top:calc(6px + env(safe-area-inset-top));right:calc(104px + env(safe-area-inset-right));height:38px;min-width:38px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,14,28,.8);color:#fff;font:700 13px/1 'Segoe UI',Tahoma,'Noto Sans Arabic',system-ui,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+#fsbtn:active{background:rgba(61,242,192,.35)}
+#fsbtn .ic{font-size:17px}
+body.fakefs #fsbtn{right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -2443,6 +2448,50 @@ boot();
 window.__moba = { G, startGame, cfg, step, castAbility };
 
 
+</script>
+<button id="fsbtn" type="button" aria-label="Full screen"><span class="ic">⛶</span><span id="fslbl"></span></button>
+<script>
+(function(){
+  var btn=document.getElementById('fsbtn'),lbl=document.getElementById('fslbl'),de=document.documentElement,fake=false;
+  function isAr(){return (document.documentElement.lang||'ar')==='ar';}
+  function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function canFS(){return !!(de.requestFullscreen||de.webkitRequestFullscreen);}
+  function isFS(){return !!fsEl()||fake;}
+  function refresh(){
+    var on=isFS(),ar=isAr();
+    lbl.textContent=on?(ar?'خروج':'Exit'):(ar?'ملء الشاشة':'Full screen');
+    btn.setAttribute('aria-label',on?(ar?'الخروج من ملء الشاشة':'Exit full screen'):(ar?'ملء الشاشة':'Full screen'));
+    btn.querySelector('.ic').textContent=on?'\u2715':'\u26F6';
+    document.body.classList.toggle('fakefs',fake);
+  }
+  function enter(){
+    try{
+      var p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);
+      if(p&&p.catch)p.catch(function(){fakeOn();});
+    }catch(e){fakeOn();}
+    try{if(screen.orientation&&screen.orientation.lock&&('ontouchstart' in window))screen.orientation.lock('landscape').catch(function(){});}catch(e){}
+  }
+  function fakeOn(){fake=true;window.scrollTo(0,1);refresh();}
+  function exit(){
+    if(fake){fake=false;refresh();return;}
+    try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+  }
+  function toggle(e){
+    if(e){e.preventDefault();e.stopPropagation();}
+    if(isFS()){exit();return;}
+    if(canFS())enter();else fakeOn();
+    setTimeout(refresh,150);
+  }
+  btn.addEventListener('click',toggle);
+  btn.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});
+  btn.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  document.addEventListener('fullscreenchange',refresh);
+  document.addEventListener('webkitfullscreenchange',refresh);
+  window.addEventListener('resize',refresh);
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&fake){fake=false;refresh();}});
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  refresh();
+})();
 </script>
 </body>
 </html>
